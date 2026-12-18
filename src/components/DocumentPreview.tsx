@@ -1143,6 +1143,25 @@ export default function DocumentPreview({
     };
   });
 
+  // Een eigen sjabloon laadt vaak zijn eigen lettertype (zoals Jost of Lato).
+  // Zolang dat er niet is, meet alles in een ander, breder lettertype en kan
+  // er een vel te veel ontstaan; opdelen maakt nooit iets terug samen. Komt
+  // het lettertype binnen, dan begint de indeling daarom opnieuw
+  const blocksNu = useRef(blocks);
+  blocksNu.current = blocks;
+  useEffect(() => {
+    const fonts = (document as any).fonts;
+    if (!fonts?.addEventListener) return;
+
+    const opnieuw = () => {
+      rondes.current = 0;
+      setIndelingKlaar(false);
+      setVellen(eersteIndeling(blocksNu.current));
+    };
+    fonts.addEventListener('loadingdone', opnieuw);
+    return () => fonts.removeEventListener('loadingdone', opnieuw);
+  }, []);
+
   useEffect(() => {
     // Zijn de gegevens meegegeven, dan valt er niets op te halen
     if (givenTenant) return;

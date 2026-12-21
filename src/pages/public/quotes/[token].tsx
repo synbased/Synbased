@@ -5,7 +5,7 @@ import { CircleCheck, LoaderCircle } from 'lucide-react';
 import DocumentPreview from '@/components/DocumentPreview';
 import Modal from '@/components/Modal';
 import SignaturePad from '@/components/SignaturePad';
-import { SkeletonCard } from '@/components/Skeleton';
+import { SkeletonDocument } from '@/components/Skeleton';
 import type { Customer, DocumentBlock, Tenant } from '@/lib/supabase';
 import { formatDate } from '@/lib/utils';
 import { pageTitle } from '@/lib/constants';
@@ -214,7 +214,7 @@ export default function PublicQuote() {
       <div className="public-document">
         {isLoading && (
           <div className="block">
-            <SkeletonCard />
+            <SkeletonDocument />
           </div>
         )}
 

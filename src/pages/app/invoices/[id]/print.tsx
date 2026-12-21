@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import DocumentPreview from '@/components/DocumentPreview';
-import { SkeletonCard } from '@/components/Skeleton';
+import { SkeletonDocument } from '@/components/Skeleton';
 import type { Customer, DocumentBlock, Tenant } from '@/lib/supabase';
 import { invoiceMeta, invoiceTitle, isCreditNote } from '@/lib/invoices';
 import { invoiceReference } from '@/lib/payment';
@@ -64,7 +64,7 @@ export default function PrintInvoice() {
       </Head>
 
       <div className="print-page">
-        {!invoice && !fout && <SkeletonCard />}
+        {!invoice && !fout && <SkeletonDocument />}
 
         {fout && (
           <div className="empty-state">

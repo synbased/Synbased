@@ -145,7 +145,7 @@ export default function Products() {
       </div>
 
       {isLoading ? (
-        <SkeletonTable rows={5} columns={4} />
+        <SkeletonTable columns={4} />
       ) : filtered.length === 0 ? (
         <div className="empty-state">
           {searchTerm ? <Search size={22} /> : <Package size={22} />}

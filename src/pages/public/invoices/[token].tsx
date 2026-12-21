@@ -3,7 +3,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { CircleCheck } from 'lucide-react';
 import DocumentPreview from '@/components/DocumentPreview';
-import { SkeletonCard } from '@/components/Skeleton';
+import { SkeletonDocument } from '@/components/Skeleton';
 import type { Customer, DocumentBlock, Tenant } from '@/lib/supabase';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { invoiceReference } from '@/lib/payment';
@@ -94,7 +94,7 @@ export default function PublicInvoice() {
       <div className="public-document">
         {isLoading && (
           <div className="block">
-            <SkeletonCard />
+            <SkeletonDocument />
           </div>
         )}
 

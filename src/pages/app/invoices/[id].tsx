@@ -18,7 +18,7 @@ import { invoiceMeta, invoiceTitle, isFinalInvoice } from '@/lib/invoices';
 import type { Customer, DocumentBlock } from '@/lib/supabase';
 import { copyBlocks, validateBlocks } from '@/lib/blocks';
 import { formatDate, getCustomerOptionLabel, vandaag, overDagen } from '@/lib/utils';
-import { SkeletonCard } from '@/components/Skeleton';
+import { SkeletonDocument } from '@/components/Skeleton';
 
 const currencyOptions = [
   { value: 'EUR', label: 'EUR (€)' },
@@ -301,7 +301,9 @@ export default function EditInvoice() {
         <div className="header">
           <h1>Factuur bewerken <HelpButton topic="invoices" /></h1>
         </div>
-        <SkeletonCard />
+        <div className="block">
+          <SkeletonDocument />
+        </div>
       </Layout>
     );
   }

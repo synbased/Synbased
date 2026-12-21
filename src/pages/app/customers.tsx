@@ -142,12 +142,13 @@ export default function Customers() {
         <div className="header">
           <h1>Klanten <HelpButton topic="customers" /></h1>
           <div className="actions">
+            <SearchInput value={searchTerm} label="Zoeken in klanten" onChange={setSearchTerm} />
             <Link href="/app/customers/new" className="button">
               Klant toevoegen
             </Link>
           </div>
         </div>
-        <SkeletonTable rows={10} columns={5} />
+        <SkeletonTable columns={5} />
       </Layout>
     );
   }

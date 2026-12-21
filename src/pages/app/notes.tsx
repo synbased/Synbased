@@ -135,12 +135,13 @@ export default function Notes() {
         <div className="header">
           <h1>Notities <HelpButton topic="notes" /></h1>
           <div className="actions">
+            <SearchInput value={searchTerm} label="Zoeken in notities" onChange={setSearchTerm} />
             <Link href="/app/notes/new" className="button">
               Notitie toevoegen
             </Link>
           </div>
         </div>
-        <SkeletonTable rows={5} columns={5} />
+        <SkeletonTable columns={5} />
       </Layout>
     );
   }

@@ -75,7 +75,7 @@ export default function Projects() {
       <div className="header">
         <h1>Projecten <HelpButton topic="projects" /></h1>
         <div className="actions">
-          {!isLoading && <SearchInput value={searchTerm} label="Zoeken in projecten" onChange={setSearchTerm} />}
+          <SearchInput value={searchTerm} label="Zoeken in projecten" onChange={setSearchTerm} />
           <Link href="/app/projects/new" className="button">
             Project toevoegen
           </Link>
@@ -83,7 +83,7 @@ export default function Projects() {
       </div>
 
       {isLoading ? (
-        <SkeletonTable rows={5} columns={5} />
+        <SkeletonTable columns={6} />
       ) : filtered.length === 0 ? (
         <div className="empty-state">
           {searchTerm ? <Search size={22} /> : <FolderKanban size={22} />}

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Layout from '@/components/Layout';
 import Table from '@/components/Table';
 import Select, { SelectOption } from '@/components/Select';
-import { Skeleton } from '@/components/Skeleton';
+import { SkeletonLines } from '@/components/Skeleton';
 import { useToast } from '@/components/Toast';
 import { INVOICE_STATUS, SALES_VAT_TYPES } from '@/lib/constants';
 import { isCreditNote } from '@/lib/invoices';
@@ -205,7 +205,7 @@ export default function Vat() {
           </div>
 
           {isLoading ? (
-            <Skeleton height="150px" />
+            <SkeletonLines />
           ) : isEmpty ? (
             <div className="empty-state">
               <h3>Geen facturen of kosten in deze periode</h3>

@@ -1,5 +1,16 @@
 import React from 'react';
 
+/**
+ * Laadvlakken. Er is er één per soort pagina, met dezelfde vorm als wat er
+ * daarna verschijnt, zodat het laden overal hetzelfde oogt en er niets
+ * verspringt:
+ *
+ * - SkeletonTable: een lijst, precies de tabel van Table, altijd 10 rijen
+ * - SkeletonForm: een formulier, met titel links en veld rechts
+ * - SkeletonDocument: een offerte of factuur op papier
+ * - SkeletonCard: een overzicht, zoals btw, bank of jaarcijfers
+ */
+
 interface SkeletonProps {
   className?: string;
   width?: string | number;
@@ -20,15 +31,18 @@ export function Skeleton({ className = '', width, height, style }: SkeletonProps
   );
 }
 
-export function SkeletonTable({ rows = 5, columns = 5 }: { rows?: number; columns?: number }) {
+/** Rijen in een lijst; gelijk aan de standaard van een pagina in de lijst */
+const LIST_ROWS = 10;
+
+export function SkeletonTable({ rows = LIST_ROWS, columns = 5 }: { rows?: number; columns?: number }) {
   return (
-    <div className="block">
-      <table className="table">
+    <div className="table-container">
+      <table className="data-table">
         <thead>
           <tr>
             {Array.from({ length: columns }).map((_, i) => (
               <th key={i}>
-                <Skeleton height="1rem" />
+                <Skeleton height="1rem" width="60%" />
               </th>
             ))}
           </tr>
@@ -49,38 +63,53 @@ export function SkeletonTable({ rows = 5, columns = 5 }: { rows?: number; column
   );
 }
 
-export function SkeletonForm() {
+export function SkeletonForm({ rows = 4 }: { rows?: number }) {
   return (
     <div className="block">
-      <div className="form-section">
-        <Skeleton height="2rem" width="40%" style={{ marginBottom: '1.5rem' }} />
-
-        <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-          <Skeleton height="0.875rem" width="100px" style={{ marginBottom: '0.5rem' }} />
-          <Skeleton height="2.5rem" />
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="row-section">
+          <div className="information">
+            <Skeleton height="1rem" width="40%" style={{ marginBottom: 'var(--space5)' }} />
+            <Skeleton height="0.75rem" width="75%" />
+          </div>
+          <div>
+            <Skeleton height="2.5rem" />
+          </div>
         </div>
-
-        <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-          <Skeleton height="0.875rem" width="120px" style={{ marginBottom: '0.5rem' }} />
-          <Skeleton height="2.5rem" />
-        </div>
-
-        <div className="form-group">
-          <Skeleton height="0.875rem" width="80px" style={{ marginBottom: '0.5rem' }} />
-          <Skeleton height="6rem" />
-        </div>
-      </div>
+      ))}
     </div>
+  );
+}
+
+/** Het papier van een offerte of factuur, zonder blok eromheen */
+export function SkeletonDocument() {
+  return (
+    <>
+      <Skeleton height="2rem" width="35%" style={{ marginBottom: 'var(--space30)' }} />
+      <Skeleton height="1rem" width="55%" style={{ marginBottom: 'var(--space10)' }} />
+      <Skeleton height="1rem" width="45%" style={{ marginBottom: 'var(--space30)' }} />
+      <Skeleton height="12rem" style={{ marginBottom: 'var(--space20)' }} />
+      <Skeleton height="1rem" width="30%" style={{ marginLeft: 'auto' }} />
+    </>
+  );
+}
+
+/** Een kop en een paar regels, zonder blok eromheen: voor in een blok dat er al staat */
+export function SkeletonLines() {
+  return (
+    <>
+      <Skeleton height="1.5rem" width="40%" style={{ marginBottom: 'var(--space15)' }} />
+      <Skeleton height="1rem" style={{ marginBottom: 'var(--space10)' }} />
+      <Skeleton height="1rem" style={{ marginBottom: 'var(--space10)' }} />
+      <Skeleton height="1rem" width="80%" />
+    </>
   );
 }
 
 export function SkeletonCard() {
   return (
-    <div className="block" style={{ padding: '1.5rem' }}>
-      <Skeleton height="1.5rem" width="60%" style={{ marginBottom: '1rem' }} />
-      <Skeleton height="1rem" width="100%" style={{ marginBottom: '0.5rem' }} />
-      <Skeleton height="1rem" width="100%" style={{ marginBottom: '0.5rem' }} />
-      <Skeleton height="1rem" width="80%" />
+    <div className="block">
+      <SkeletonLines />
     </div>
   );
 }

@@ -7,7 +7,7 @@ import ProductSuggestions, { matchProducts } from '@/components/ProductSuggestio
 import { useProducts } from '@/hooks/useProducts';
 import { documentTemplate } from '@/lib/document-templates';
 import { emptyItem } from '@/lib/blocks';
-import { Skeleton } from '@/components/Skeleton';
+import { SkeletonDocument } from '@/components/Skeleton';
 import {
   EditableRichText,
   EditableText,
@@ -1177,17 +1177,7 @@ export default function DocumentPreview({
 
   // Pas tonen als bekend is of er een eigen sjabloon is, anders flitst
   // eerst de standaardweergave voorbij
-  if (isLoadingTenant) {
-    return (
-      <>
-        <Skeleton height="2rem" width="35%" style={{ marginBottom: 'var(--space30)' }} />
-        <Skeleton height="1rem" width="55%" style={{ marginBottom: 'var(--space10)' }} />
-        <Skeleton height="1rem" width="45%" style={{ marginBottom: 'var(--space30)' }} />
-        <Skeleton height="12rem" style={{ marginBottom: 'var(--space20)' }} />
-        <Skeleton height="1rem" width="30%" style={{ marginLeft: 'auto' }} />
-      </>
-    );
-  }
+  if (isLoadingTenant) return <SkeletonDocument />;
 
   const documentTotal = calculateDocumentTotal(blocks);
 

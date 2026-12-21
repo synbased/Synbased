@@ -597,7 +597,7 @@ h1 .help:hover, h2 .help:hover, h3 .help:hover {background: var(--color4); color
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   border-radius: var(--border-radius1);
-  display: inline-block;
+  display: block;
   width: 100%;
   height: 1rem;
 }

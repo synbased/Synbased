@@ -118,12 +118,13 @@ export default function Expenses() {
         <div className="header">
           <h1>Kosten <HelpButton topic="expenses" /></h1>
           <div className="actions">
+            <SearchInput value={searchTerm} label="Zoeken in kosten" onChange={setSearchTerm} />
             <Link href="/app/expenses/new" className="button">
               Kosten toevoegen
             </Link>
           </div>
         </div>
-        <SkeletonTable rows={5} columns={7} />
+        <SkeletonTable columns={7} />
       </Layout>
     );
   }

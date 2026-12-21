@@ -329,7 +329,7 @@ export default function Quotes() {
       </div>
 
       {isLoading ? (
-        <SkeletonTable rows={10} columns={7} />
+        <SkeletonTable columns={7} />
       ) : quotes.length === 0 ? (
         <div className="empty-state">
           <h2>Geen offertes</h2>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import DocumentPreview, { SignatureState } from '@/components/DocumentPreview';
-import { SkeletonCard } from '@/components/Skeleton';
+import { SkeletonDocument } from '@/components/Skeleton';
 import type { Customer, DocumentBlock, Tenant } from '@/lib/supabase';
 import { formatDate } from '@/lib/utils';
 import { usePrintWhenReady } from '@/hooks/usePrintWhenReady';
@@ -69,7 +69,7 @@ export default function PrintQuote() {
       </Head>
 
       <div className="print-page">
-        {!quote && !fout && <SkeletonCard />}
+        {!quote && !fout && <SkeletonDocument />}
 
         {fout && (
           <div className="empty-state">

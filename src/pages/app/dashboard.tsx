@@ -12,7 +12,7 @@ const RevenueChart = dynamic(() => import('@/components/RevenueChart'), {
   ssr: false,
   loading: () => <Skeleton height="20rem" />,
 });
-import { Skeleton } from '@/components/Skeleton';
+import { Skeleton, SkeletonTable } from '@/components/Skeleton';
 import { QUOTE_STATUS } from '@/lib/constants';
 import { isCreditNote } from '@/lib/invoices';
 import { formatCurrency, formatDate, getCustomerDisplayName } from '@/lib/utils';
@@ -166,7 +166,7 @@ export default function Dashboard() {
             <Link href="/app/quotes">Alles bekijken</Link>
           </div>
           {isLoading ? (
-            <Skeleton height="150px" />
+            <SkeletonTable rows={TABLE_ROWS} columns={5} />
           ) : openQuotes.length === 0 ? (
             <p className="placeholder">Geen openstaande offertes.</p>
           ) : (
@@ -198,7 +198,7 @@ export default function Dashboard() {
             <Link href="/app/invoices">Alles bekijken</Link>
           </div>
           {isLoading ? (
-            <Skeleton height="150px" />
+            <SkeletonTable rows={TABLE_ROWS} columns={5} />
           ) : openInvoices.length === 0 ? (
             <p className="placeholder">Geen openstaande facturen.</p>
           ) : (

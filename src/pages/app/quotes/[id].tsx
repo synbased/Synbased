@@ -19,7 +19,7 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { useMailAccount } from '@/hooks/useMailAccount';
 import { useHistory } from '@/hooks/useHistory';
 import { autosaveLabel, useAutosave } from '@/hooks/useAutosave';
-import { SkeletonCard } from '@/components/Skeleton';
+import { SkeletonDocument } from '@/components/Skeleton';
 
 const currencyOptions = [
   { value: 'EUR', label: 'EUR (€)' },
@@ -273,7 +273,9 @@ export default function EditQuote() {
         <div className="header">
           <h1>Offerte bewerken <HelpButton topic="quotes" /></h1>
         </div>
-        <SkeletonCard />
+        <div className="block">
+          <SkeletonDocument />
+        </div>
       </Layout>
     );
   }

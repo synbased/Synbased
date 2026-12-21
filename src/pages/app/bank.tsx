@@ -9,7 +9,7 @@ import Modal from '@/components/Modal';
 import Select, { SelectOption } from '@/components/Select';
 import FileUpload from '@/components/FileUpload';
 import Pagination from '@/components/Pagination';
-import { Skeleton } from '@/components/Skeleton';
+import { SkeletonCard } from '@/components/Skeleton';
 import { useToast } from '@/components/Toast';
 import { usePagination } from '@/hooks/usePagination';
 import { BANK_CATEGORIES } from '@/lib/constants';
@@ -219,7 +219,7 @@ export default function Bank() {
         <div className="header">
           <h1>Bank <HelpButton topic="bank" /></h1>
         </div>
-        <Skeleton height="300px" />
+        <SkeletonCard />
       </Layout>
     );
   }

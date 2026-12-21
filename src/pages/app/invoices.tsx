@@ -191,7 +191,7 @@ export default function Invoices() {
       </div>
 
       {isLoading ? (
-        <SkeletonTable rows={10} columns={7} />
+        <SkeletonTable columns={7} />
       ) : invoices.length === 0 ? (
         <div className="empty-state">
           <ReceiptEuro size={22} />

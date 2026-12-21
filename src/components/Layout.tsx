@@ -3,7 +3,7 @@ import Head from 'next/head';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import Sidebar from './Sidebar';
-import { Skeleton } from './Skeleton';
+import { Skeleton, SkeletonCard } from './Skeleton';
 import { pageTitle } from '@/lib/constants';
 
 interface LayoutProps {
@@ -41,11 +41,7 @@ export default function Layout({ children, title }: LayoutProps) {
             <div className="header">
               <Skeleton height="2rem" width="200px" />
             </div>
-            <div className="block" style={{ padding: '2rem' }}>
-              <Skeleton height="1rem" width="100%" style={{ marginBottom: '1rem' }} />
-              <Skeleton height="1rem" width="100%" style={{ marginBottom: '1rem' }} />
-              <Skeleton height="1rem" width="80%" />
-            </div>
+            <SkeletonCard />
           </div>
         </main>
       </div>

@@ -945,6 +945,16 @@ h1 .help:hover, h2 .help:hover, h3 .help:hover {background: var(--color4); color
   .pagination .page-nav > span {white-space: nowrap;}
 
   /* Een tabel scrolt binnen zijn blok; het actiemenu komt onderaan het scherm */
+  /* De offerte van de klant: tekenen en downloaden in een vaste balk onderaan
+     over de hele breedte, de vraag erboven en de knoppen even breed */
+  .public-document {padding: var(--space10);}
+  .public-document:has(.island-bar) {padding-bottom: 150px;}
+  .public-document .island-bar {left: var(--space10); right: var(--space10); bottom: var(--space10); transform: none; max-width: none;}
+  .public-document .island-bar .toolbar {flex-direction: column; align-items: stretch; gap: var(--space10); padding: var(--space15);}
+  .public-document .island-bar .toolbar .group + .group {padding-left: 0; border-left: 0;}
+  .public-document .island-bar .toolbar .group.selection-count {justify-content: center; text-align: center;}
+  .public-document .island-bar .toolbar .group .button {flex: 1; padding: var(--space15); font-size: var(--fontsize1);}
+
   .table-container {overflow-x: auto;}
   .table-container .data-table th, .table-container .data-table td {white-space: nowrap;}
   /* Inbox zoals Gmail op een telefoon: de lijst over de hele breedte, een

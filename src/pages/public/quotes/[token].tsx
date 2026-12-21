@@ -70,7 +70,7 @@ export default function PublicQuote() {
 
   const downloadButton = (
     <button type="button" className="button cancel" onClick={handleDownload} disabled={isDownloading}>
-      {isDownloading ? <><LoaderCircle size={14} className="spinner" />PDF maken...</> : 'PDF downloaden'}
+      {isDownloading ? <><LoaderCircle size={14} className="spinner" />Downloaden...</> : 'Downloaden'}
     </button>
   );
 

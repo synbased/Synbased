@@ -118,7 +118,17 @@ export async function renderPdf({ url, cookie }: PdfOptions): Promise<Buffer> {
     const pageErrors: string[] = [];
     page.on('pageerror', (error) => pageErrors.push(String((error as Error)?.message || error)));
 
-    await page.goto(url, { waitUntil: 'networkidle0', timeout: 30000 });
+    // Metingen en statistieken horen niet in een PDF; dat scheelt laadtijd
+    await page.setRequestInterception(true);
+    page.on('request', (request) => {
+      const address = request.url();
+      if (address.includes('/_vercel/') || address.includes('vitals.vercel')) request.abort().catch(() => {});
+      else request.continue().catch(() => {});
+    });
+
+    // Niet wachten tot het netwerk stil is: hieronder wordt al gewacht tot het
+    // document er staat, met zijn plaatjes, lettertypes en indeling
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
 
     // Doorgestuurd naar het inloggen: de sessie kwam niet mee
     if (!page.url().includes(new URL(url).pathname)) {

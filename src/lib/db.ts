@@ -1074,10 +1074,11 @@ export async function getQuoteByToken(token: string) {
   if (!data) return null;
 
   const quote = data as any;
-  const tenant = await getTenant(quote.tenant_id);
+  // Bedrijf en pagina's tegelijk: elke vraag aan de database kost een rondje
+  const [tenant, blocks] = await Promise.all([getTenant(quote.tenant_id), fetchBlocks('quote', quote.id, quote.tenant_id)]);
 
   return {
-    quote: { ...quote, blocks: await fetchBlocks('quote', quote.id, quote.tenant_id) },
+    quote: { ...quote, blocks },
     tenant,
   };
 }
@@ -1101,14 +1102,17 @@ export async function getInvoiceByToken(token: string) {
   if (!data) return null;
 
   const invoice = data as any;
-  const tenant = await getTenant(invoice.tenant_id);
-
-  const creditFor = await findCreditFor(invoice.id, invoice.tenant_id);
+  // Bedrijf, creditfactuur en pagina's tegelijk: elke vraag kost een rondje
+  const [tenant, creditFor, blocks] = await Promise.all([
+    getTenant(invoice.tenant_id),
+    findCreditFor(invoice.id, invoice.tenant_id),
+    fetchBlocks('invoice', invoice.id, invoice.tenant_id),
+  ]);
 
   return {
     invoice: {
       ...invoice,
-      blocks: await fetchBlocks('invoice', invoice.id, invoice.tenant_id),
+      blocks,
       credit_for_invoice_id: creditFor?.id ?? null,
       credit_for: creditFor,
     },

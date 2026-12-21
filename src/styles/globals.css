@@ -277,6 +277,10 @@ button[data-label]:hover::after {display: block;}
 .island-bar .toolbar button.delete {color: var(--color6);}
 .island-bar .toolbar .button {width: auto; height: auto; padding: var(--space10) var(--space15); background: var(--color1); color: var(--color2); line-height: 1;}
 .island-bar .toolbar .button:hover {background: var(--color1); color: var(--color2); opacity: .85;}
+/* Op de pagina van de klant: PDF downloaden als gewone witte knop naast Ondertekenen */
+.public-document .island-bar .toolbar .group {gap: var(--space10);}
+.island-bar .toolbar .button.cancel, .island-bar .toolbar .button.cancel:hover {background: var(--color2); color: var(--font-color1); border: 1px solid var(--border-color); opacity: 1;}
+.island-bar .toolbar .button.cancel:hover {background: var(--color4);}
 .island-bar .selection-count {font-size: var(--fontsize2); gap: var(--space5) !important; color: var(--font-color2);}
 .island-bar .selection-count .count {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0 var(--space5); box-sizing: border-box; border-radius: var(--border-radius1); background: var(--color1); color: var(--color2);}
 .island-bar .toolbar button:disabled {opacity: .4; pointer-events: none;}

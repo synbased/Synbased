@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { CircleCheck } from 'lucide-react';
+import { CircleCheck, LoaderCircle } from 'lucide-react';
 import DocumentPreview from '@/components/DocumentPreview';
 import Modal from '@/components/Modal';
 import SignaturePad from '@/components/SignaturePad';
@@ -45,11 +45,40 @@ export default function PublicQuote() {
   const [isSigning, setIsSigning] = useState(false);
   const [signError, setSignError] = useState<string | null>(null);
   const [signOpen, setSignOpen] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  // De offerte als PDF, getekend of nog niet, om op te slaan of door te sturen
+  const handleDownload = async () => {
+    setIsDownloading(true);
+    try {
+      const response = await fetch(`/api/public/quotes/${token}/pdf`);
+      if (!response.ok) throw new Error();
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Offerte ${quote?.quote_number || ''}${quote?.signed_at ? ' (getekend)' : ''}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch {
+      alert('De PDF kon niet gemaakt worden. Probeer het over een moment opnieuw.');
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  const downloadButton = (
+    <button type="button" className="button cancel" onClick={handleDownload} disabled={isDownloading}>
+      {isDownloading ? <><LoaderCircle size={14} className="spinner" />PDF maken...</> : 'PDF downloaden'}
+    </button>
+  );
 
   useEffect(() => {
     if (!token) return;
 
-    fetch(`/api/public/quotes/${token}`)
+    // De server die er een PDF van maakt, telt niet als een keer geopend
+    fetch(`/api/public/quotes/${token}${router.query.pdf ? '?pdf=1' : ''}`)
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Er is iets misgegaan');
@@ -144,6 +173,35 @@ export default function PublicQuote() {
     </>
   );
 
+  // Voor de PDF (?pdf=1): alleen het document op ware grootte, zoals de
+  // afdrukpagina in de app, zonder knoppen en zonder verkleinen
+  if (router.query.pdf && quote) {
+    return (
+      <>
+        <Head>
+          <title>{`Offerte ${quote.quote_number}`}</title>
+          <meta name="robots" content="noindex, nofollow" />
+        </Head>
+        <div className="print-page">
+          <DocumentPreview
+            title="Offerte"
+            meta={[
+              { label: 'Offertenummer', value: quote.quote_number },
+              { label: 'Offertedatum', value: formatDate(quote.quote_date) },
+              { label: 'Geldig tot', value: formatDate(quote.valid_until) },
+            ]}
+            customer={quote.customer}
+            blocks={quote.blocks}
+            currency={quote.currency}
+            tenant={tenant}
+            signature={{ image: quote.signature_image, name: quote.signed_name, signedAt: quote.signed_at }}
+            papier="vol"
+          />
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <Head>
@@ -193,18 +251,22 @@ export default function PublicQuote() {
             <div className="island-bar rich-editor">
               <div className="toolbar">
                 {isSigned ? (
-                  <div className="group selection-count">
-                    <CircleCheck size={15} />
-                    <span>
-                      Ondertekend door {quote.signed_name} op {formatDate(quote.signed_at!)}
-                    </span>
-                  </div>
+                  <>
+                    <div className="group selection-count">
+                      <CircleCheck size={15} />
+                      <span>
+                        Ondertekend door {quote.signed_name} op {formatDate(quote.signed_at!)}
+                      </span>
+                    </div>
+                    <div className="group">{downloadButton}</div>
+                  </>
                 ) : (
                   <>
                     <div className="group selection-count">
                       <span>Gaat u akkoord met deze offerte?</span>
                     </div>
                     <div className="group">
+                      {downloadButton}
                       <button type="button" className="button" onClick={() => setSignOpen(true)}>
                         Ondertekenen
                       </button>

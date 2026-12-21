@@ -32,8 +32,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // De klant opent zijn offerte. Kijkt de aannemer zelf via de link mee, dan
     // telt dat niet: dan zou "geopend" niets meer zeggen
+    // De server die er een PDF van maakt (?pdf=1) telt ook niet mee
     const session = await getServerSession(req, res, authOptions);
-    if ((session?.user as any)?.tenantId !== found.tenant_id) {
+    if ((session?.user as any)?.tenantId !== found.tenant_id && req.query.pdf !== '1') {
       await recordQuoteView(found.id, view_count || 0, viewed_at).catch(error =>
         console.error('Could not record quote view:', error)
       );

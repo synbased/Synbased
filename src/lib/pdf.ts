@@ -51,6 +51,29 @@ async function startBrowser(): Promise<Browser> {
 }
 
 /**
+ * Eén browser per server, die openblijft voor de volgende PDF. Starten kost
+ * het meeste tijd; draait de server nog, dan is een tweede PDF zo veel sneller.
+ * Valt de browser weg, dan start de volgende aanvraag een nieuwe.
+ */
+let running: Promise<Browser> | null = null;
+
+async function browser(): Promise<Browser> {
+  if (running) {
+    const existing = await running.catch(() => null);
+    if (existing?.connected) return existing;
+  }
+  running = startBrowser();
+  const started = await running.catch((error) => {
+    running = null;
+    throw error;
+  });
+  started.on('disconnected', () => {
+    running = null;
+  });
+  return started;
+}
+
+/**
  * Het adres waarop de gebruiker de download startte, zoals https://synbased.com.
  * De PDF-browser moet precies daar de pagina ophalen: de sessiecookie hoort
  * bij dat adres. Met APP_URL ging het mis zodra die ook maar iets anders was
@@ -79,10 +102,12 @@ interface PdfOptions {
 }
 
 export async function renderPdf({ url, cookie }: PdfOptions): Promise<Buffer> {
-  const browser = await startBrowser();
+  // Elke PDF in een eigen, afgeschermde omgeving binnen die ene browser: de
+  // sessie van de ene gebruiker mag nooit blijven hangen voor de volgende
+  const context = await (await browser()).createBrowserContext();
 
   try {
-    const page = await browser.newPage();
+    const page = await context.newPage();
 
     // De sessie van de gebruiker als echte cookies in deze browser. Als losse
     // Cookie-header laten nieuwere Chrome-versies hem soms vallen, en dan komt
@@ -107,7 +132,7 @@ export async function renderPdf({ url, cookie }: PdfOptions): Promise<Buffer> {
         // __Host-cookies mogen geen domein hebben; dat is alleen het CSRF-token,
         // en dat is voor het ophalen van een pagina niet nodig
         .filter((c) => c.name && !c.name.startsWith('__Host-'));
-      await browser.setCookie(...cookies);
+      await context.setCookie(...cookies);
     }
 
     // Fouten op de pagina bewaren: lukt het niet, dan staat er wát er misging
@@ -157,6 +182,6 @@ export async function renderPdf({ url, cookie }: PdfOptions): Promise<Buffer> {
     const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true });
     return Buffer.from(pdf);
   } finally {
-    await browser.close();
+    await context.close().catch(() => {});
   }
 }

@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { decrypt } from "@/lib/crypto";
 import { consumeBackupCode, verifyCode } from "@/lib/totp";
 import { TOO_MANY_ATTEMPTS, TWO_FACTOR_INVALID, TWO_FACTOR_REQUIRED } from "@/lib/constants";
-import { LOGIN_LIMIT, clearAttempts, isLocked, registerAttempt } from "@/lib/rate-limit";
+import { LOGIN_LIMIT, clearAttempts, attemptStatus, registerAttempt } from '@/lib/rate-limit';
 
 /**
  * De tweede stap: een code uit de authenticator-app, of een back-upcode.
@@ -46,7 +46,6 @@ export const authOptions: NextAuthOptions = {
         // wachtwoord. Zo valt er niets te raden. Fouten buiten de try, zodat de
         // inlogpagina ze ziet
         const attemptKey = `login:${credentials.email.trim().toLowerCase()}`;
-        if (await isLocked(attemptKey)) throw new Error(TOO_MANY_ATTEMPTS);
 
         /** Een mislukte poging: telt mee, en gaat het slot erop, dan zeggen we dat */
         const fail = async (error: string | null) => {
@@ -55,25 +54,28 @@ export const authOptions: NextAuthOptions = {
           return null;
         };
 
+        // Het slot en de gebruiker tegelijk ophalen: twee vragen aan de
+        // database, maar maar één keer wachten
         let user: any;
+        let attempts: { locked: boolean; pending: boolean };
         try {
-          // Query user from Supabase
-          const { data, error } = await supabaseAdmin
-            .from('users')
-            .select('*')
-            .eq('email', credentials.email)
-            .single();
-
+          const [status, { data, error }] = await Promise.all([
+            attemptStatus(attemptKey),
+            supabaseAdmin.from('users').select('*').eq('email', credentials.email).maybeSingle(),
+          ]);
+          attempts = status;
           user = error ? null : data;
 
           // Verify password
-          if (user && !(await bcrypt.compare(credentials.password, user.password_hash))) {
+          if (!attempts.locked && user && !(await bcrypt.compare(credentials.password, user.password_hash))) {
             user = null;
           }
         } catch (error) {
           console.error('Auth error:', error);
           return null;
         }
+
+        if (attempts.locked) throw new Error(TOO_MANY_ATTEMPTS);
 
         // Onbekend adres of fout wachtwoord: allebei een mislukte poging
         if (!user) return fail(null);
@@ -86,7 +88,8 @@ export const authOptions: NextAuthOptions = {
           if (!(await checkSecondFactor(user, code))) return fail(TWO_FACTOR_INVALID);
         }
 
-        await clearAttempts(attemptKey);
+        // Alleen wissen wat er is; meestal staat er niets
+        if (attempts.pending) await clearAttempts(attemptKey);
 
         return {
           id: user.id,

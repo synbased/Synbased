@@ -4,7 +4,14 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
 import Table from '@/components/Table';
-import RevenueChart from '@/components/RevenueChart';
+import dynamic from 'next/dynamic';
+
+// De grafiek is het zwaarste deel van het dashboard; die komt los binnen, zodat
+// de cijfers en lijsten er al staan
+const RevenueChart = dynamic(() => import('@/components/RevenueChart'), {
+  ssr: false,
+  loading: () => <Skeleton height="20rem" />,
+});
 import { Skeleton } from '@/components/Skeleton';
 import { QUOTE_STATUS } from '@/lib/constants';
 import { isCreditNote } from '@/lib/invoices';

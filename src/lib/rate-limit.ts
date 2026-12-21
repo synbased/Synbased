@@ -29,6 +29,15 @@ export async function isLocked(key: string): Promise<boolean> {
 }
 
 /**
+ * Het slot en of er al mislukte pogingen staan, in één vraag. Bij het inloggen:
+ * staat er niets, dan hoeft er na een geslaagde login ook niets gewist.
+ */
+export async function attemptStatus(key: string): Promise<{ locked: boolean; pending: boolean }> {
+  const { data } = await supabaseAdmin.from('login_attempts').select('locked_until').eq('key', key).maybeSingle();
+  return { locked: !!data?.locked_until && new Date(data.locked_until) > new Date(), pending: !!data };
+}
+
+/**
  * Telt een poging. Geeft true terug als de sleutel daarmee op slot gaat (of al
  * stond). Een venster dat verlopen is, begint opnieuw bij 1.
  */

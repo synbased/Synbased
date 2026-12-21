@@ -17,6 +17,7 @@ export default function Login() {
   const [code, setCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+
   const toast = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -63,7 +64,7 @@ export default function Login() {
         // Alleen een pad binnen de app, geen adres van buiten
         const terug = router.query.callbackUrl;
         const doel = typeof terug === 'string' && terug.startsWith('/') && !terug.startsWith('//') ? terug : '/app/dashboard';
-        setTimeout(() => router.push(doel), 1000);
+        router.push(doel);
       }
     } catch (err) {
       toast.error('Fout', 'Er is iets misgegaan. Probeer het opnieuw.');

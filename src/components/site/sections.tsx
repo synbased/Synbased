@@ -81,7 +81,7 @@ export function PricingSection({ title = 'Eén abonnement. Alles erin.' }: { tit
           <div className="site-price-head">
             <span className="title">Synbased</span>
             <div className="amount">
-              <strong>€ 35</strong>
+              <strong>€ 50</strong>
               <span>per maand, excl. btw</span>
             </div>
             <Link href="/demo" className="button">

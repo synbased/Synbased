@@ -63,7 +63,7 @@ const FEATURES = [
  */
 export default function Home() {
   return (
-    <SiteLayout description="Synbased is het offerte- en factuursysteem voor vakmensen. Offertes laten tekenen, facturen met QR-code, je mail en agenda erbij, en AI die aanvragen omzet naar offertes. € 35 per maand.">
+    <SiteLayout description="Synbased is het offerte- en factuursysteem voor vakmensen. Offertes laten tekenen, facturen met QR-code, je mail en agenda erbij, en AI die aanvragen omzet naar offertes. € 50 per maand.">
       <section className="site-hero">
         <div className="site-container">
           <Link href="/modules/ai" className="site-pill">

@@ -24,7 +24,7 @@ export default function Terms() {
 
           <h2>2. Het abonnement</h2>
           <p>
-            Synbased kost € 35 per maand, exclusief btw, per account. We factureren [maandelijks vooraf]. Het abonnement
+            Synbased kost € 50 per maand, exclusief btw, per account. We factureren [maandelijks vooraf]. Het abonnement
             loopt [per maand en is maandelijks opzegbaar]. Prijswijzigingen melden we minstens een maand van tevoren.
           </p>
 

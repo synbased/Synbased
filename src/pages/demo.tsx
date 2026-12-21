@@ -65,7 +65,7 @@ export default function Demo() {
                 <CircleCheck size={16} /> Vrijblijvend en zonder verplichtingen
               </li>
               <li>
-                <CircleCheck size={16} /> € 35 per maand, excl. btw
+                <CircleCheck size={16} /> € 50 per maand, excl. btw
               </li>
               <li>
                 <CircleCheck size={16} /> We nemen snel contact met je op

@@ -4,6 +4,13 @@ import { authOptions } from '../../auth/[...nextauth]';
 import { getQuote, getTenant, updateQuote } from '@/lib/db';
 import { buildQuoteEmailHtml, buildQuoteEmailSubject, quoteEmailIntro, quoteLink } from '@/lib/email';
 import { MailAuthError, getMailAccount, openMailbox } from '@/lib/mail';
+import { waitUntil } from '@vercel/functions';
+import { prepareQuotePdf, requestOrigin } from '@/lib/pdf';
+
+// Het maken van de PDF loopt na het antwoord nog even door
+export const config = {
+  maxDuration: 60,
+};
 
 /**
  * Een offerte naar de klant mailen: dezelfde mail met logo, eigen tekst en
@@ -96,6 +103,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       sent_by: userId,
       reminder_sent_at: null,
     } as any);
+
+    // De PDF alvast maken, voor als de klant op Downloaden klikt
+    waitUntil(prepareQuotePdf(quote.public_token, requestOrigin(req)));
 
     return res.status(200).json({
       success: true,

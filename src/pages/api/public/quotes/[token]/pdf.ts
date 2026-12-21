@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getQuoteByToken } from '@/lib/db';
-import { renderPdf, requestOrigin } from '@/lib/pdf';
+import { quotePdf, requestOrigin } from '@/lib/pdf';
 
 // Een browser starten en een document opmaken duurt langer dan de standaardgrens
 export const config = {
@@ -22,9 +22,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const result = await getQuoteByToken(token);
     if (!result) return res.status(404).json({ error: 'Deze offerte bestaat niet of de link is verlopen' });
 
-    // De pagina van de klant zelf; bij afdrukken vallen de knoppen weg, en met
-    // ?pdf=1 telt hij niet als "geopend door de klant"
-    const pdf = await renderPdf({ url: `${requestOrigin(req)}/public/quotes/${token}?pdf=1` });
+    // Al eens gemaakt (bij versturen of tekenen, of een eerdere download)? Dan
+    // komt hij meteen uit de opslag
+    const pdf = await quotePdf(result, token, requestOrigin(req));
 
     const { quote } = result;
     const naam = `Offerte ${quote.quote_number || ''}${quote.signed_at ? ' (getekend)' : ''}.pdf`.replace(/\s+/g, ' ');

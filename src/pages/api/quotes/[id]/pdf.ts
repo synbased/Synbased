@@ -1,8 +1,8 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '../../auth/[...nextauth]';
-import { getQuote } from '@/lib/db';
-import { renderPdf, requestOrigin } from '@/lib/pdf';
+import { getQuote, getQuoteByToken } from '@/lib/db';
+import { quotePdf, requestOrigin } from '@/lib/pdf';
 
 // Een browser starten en een document opmaken duurt langer dan de standaardgrens
 export const config = {
@@ -32,12 +32,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // het nummer te kennen voor de bestandsnaam
     const quote = await getQuote(id, tenantId);
 
-    const pdf = await renderPdf({
-      // ?pdf=1 zorgt dat die pagina niet zelf het printvenster opent
-      // Op het adres van de gebruiker zelf, waar zijn sessie bij hoort
-      url: `${requestOrigin(req)}/app/quotes/${id}/print?pdf=1`,
-      cookie: req.headers.cookie,
-    });
+    // Dezelfde PDF als die van de klant, en dus ook dezelfde bewaarde: is hij
+    // al gemaakt bij versturen, tekenen of een eerdere download, dan is hij er meteen
+    const found = await getQuoteByToken(quote.public_token);
+    if (!found) throw new Error('Offerte niet gevonden');
+    const pdf = await quotePdf(found, quote.public_token, requestOrigin(req));
 
     const naam = `Offerte ${quote.quote_number || id}.pdf`;
 

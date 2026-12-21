@@ -1,4 +1,7 @@
+import { createHash } from 'crypto';
 import type { Browser } from 'puppeteer-core';
+import { supabaseAdmin } from './supabase';
+import { getQuoteByToken } from './db';
 
 /**
  * Maakt een PDF van een pagina uit de app zelf.
@@ -172,5 +175,81 @@ export async function renderPdf({ url, cookie }: PdfOptions): Promise<Buffer> {
     return Buffer.from(pdf);
   } finally {
     await browser.close();
+  }
+}
+
+// ---------- Offertes: bewaard en vooraf gemaakt ----------
+
+const BUCKET = 'documents';
+
+/** Wat er van het bedrijf op een offerte staat; tellers als de nummering niet */
+const TENANT_ON_PAPER = [
+  'company_name', 'street_address', 'postal_code', 'city', 'email', 'phone', 'kvk', 'btw_number', 'iban',
+  'logo_url', 'quote_conditions', 'terms_and_conditions', 'quote_template_html', 'paper_orientation',
+] as const;
+
+/** Wat er van de offerte niet op papier komt: hoe vaak hij bekeken is en waar hij staat */
+const QUOTE_NOT_ON_PAPER = ['viewed_at', 'last_viewed_at', 'view_count', 'status', 'sent_at', 'sent_by', 'reminder_sent_at', 'updated_at'];
+
+/**
+ * Waar de PDF van deze versie van de offerte bewaard wordt. De versie volgt uit
+ * alles wat er op papier staat: de offerte, de klant, de gegevens en het
+ * sjabloon van het bedrijf. Verandert daar iets aan, dan is het een andere PDF.
+ */
+function quotePdfPath(quote: Record<string, any>, tenant: Record<string, any>) {
+  const onPaper = {
+    quote: Object.fromEntries(Object.entries(quote).filter(([key]) => !QUOTE_NOT_ON_PAPER.includes(key))),
+    tenant: Object.fromEntries(TENANT_ON_PAPER.map((key) => [key, tenant[key] ?? null])),
+  };
+  const version = createHash('sha256').update(JSON.stringify(onPaper)).digest('hex').slice(0, 20);
+  return { folder: `${quote.tenant_id}/pdf`, prefix: `offerte-${quote.id}-`, path: `${quote.tenant_id}/pdf/offerte-${quote.id}-${version}.pdf` };
+}
+
+/**
+ * De PDF van een offerte zoals de klant hem ziet, getekend of niet. Is deze
+ * versie al eens gemaakt, dan komt hij meteen uit de opslag; anders wordt hij
+ * gemaakt en bewaard, en gaan oudere versies van deze offerte weg.
+ *
+ * quote en tenant zijn wat getQuoteByToken teruggeeft, met de blokken erin.
+ */
+export async function quotePdf(
+  found: { quote: Record<string, any>; tenant: Record<string, any> },
+  token: string,
+  origin: string
+): Promise<Buffer> {
+  const { folder, prefix, path } = quotePdfPath(found.quote, found.tenant);
+  const storage = supabaseAdmin.storage.from(BUCKET);
+
+  const { data: saved } = await storage.download(path);
+  if (saved) return Buffer.from(await saved.arrayBuffer());
+
+  // De pagina van de klant zelf, op ware grootte; met ?pdf=1 telt hij niet als geopend
+  const pdf = await renderPdf({ url: `${origin}/public/quotes/${token}?pdf=1` });
+
+  // Bewaren mag mislukken: dan wordt hij de volgende keer gewoon opnieuw gemaakt
+  try {
+    await storage.upload(path, pdf, { contentType: 'application/pdf', upsert: true });
+    const { data: files } = await storage.list(folder, { search: prefix });
+    const old = (files || []).map((file) => `${folder}/${file.name}`).filter((file) => file !== path && file.split('/').pop()!.startsWith(prefix));
+    if (old.length) await storage.remove(old);
+  } catch (error) {
+    console.error('PDF bewaren mislukt:', error);
+  }
+
+  return pdf;
+}
+
+/**
+ * Maakt de PDF van een offerte alvast, zodat de klant hem meteen krijgt als hij
+ * op Downloaden klikt. Voor na het versturen en het tekenen, op de achtergrond
+ * (waitUntil): de aanvraag zelf wacht er niet op. Mislukt het, dan wordt hij
+ * bij het downloaden alsnog gemaakt.
+ */
+export async function prepareQuotePdf(token: string, origin: string): Promise<void> {
+  try {
+    const found = await getQuoteByToken(token);
+    if (found) await quotePdf(found, token, origin);
+  } catch (error) {
+    console.error('PDF vooraf maken mislukt:', error);
   }
 }
